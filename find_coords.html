@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #333;
+        }
+
+        #map {
+            width: 1200px;
+            /* Scaled down width, original is 4800, scale = 0.25 */
+            position: relative;
+            cursor: crosshair;
+        }
+
+        #map img {
+            width: 100%;
+            display: block;
+        }
+
+        #info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 20px;
+            font-size: 20px;
+            font-family: monospace;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid black;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="info">
+        <h3>Coordinates</h3>
+        <ul id="list"></ul>
+    </div>
+    <div id="map">
+        <img src="assets/非遗map.png">
+    </div>
+    <script>
+        const mapDiv = document.getElementById('map');
+        const list = document.getElementById('list');
+
+        mapDiv.addEventListener('click', function (e) {
+            // Calculate original coordinates
+            // Since mapDiv is 1200px wide and original is 4800px, scale is exactly 4x.
+            const rect = mapDiv.getBoundingClientRect();
+            const x = Math.round((e.clientX - rect.left) * 4);
+            const y = Math.round((e.clientY - rect.top) * 4);
+
+            const li = document.createElement('li');
+            li.textContent = `x: ${x}, y: ${y}`;
+            list.appendChild(li);
+            console.log(`x: ${x}, y: ${y}`);
+        });
+    </script>
+</body>
+
+</html>

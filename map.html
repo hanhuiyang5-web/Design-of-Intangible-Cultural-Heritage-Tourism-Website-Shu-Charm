@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗地图 | 蜀韵·非遗行</title>
+    <meta name="description" content="四川非遗地图 - 探索峨眉山、成都、乐山等地区的非遗文化与传承人">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #f7f3ed;
+            --ink-mid: #ede8e0;
+            --ink-light: #e2dbd0;
+            --gold: #8b6914;
+            --gold-light: #b8900f;
+            --vermillion: #b5251a;
+            --vermillion-light: #c0392b;
+            --jade: #1a6b5a;
+            --jade-light: #1d8a6e;
+            --map-red: #8B1A1A;
+            --map-red-dark: #5C1010;
+            --text-primary: #1a1208;
+            --text-secondary: #4a4030;
+            --text-muted: #8a7d68;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--text-primary);
+            font-family: 'Noto Serif SC', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 宣纸底纹 */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(180, 160, 120, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(140, 100, 80, 0.06) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Canvas background */
+        #inkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* 宣纸细纹 */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 24px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(247, 243, 237, 0.88) 0%, rgba(247, 243, 237, 0));
+            backdrop-filter: blur(3px);
+            border-bottom: 1px solid rgba(140, 105, 55, 0.08);
+        }
+
+        .logo {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: var(--vermillion);
+            letter-spacing: 0.1em;
+            text-shadow: 0 2px 8px rgba(181, 37, 26, 0.15);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: block;
+            font-family: 'Noto Serif SC';
+            letter-spacing: 0.3em;
+            margin-top: -4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--vermillion);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--vermillion);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a.active {
+            color: var(--vermillion);
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            padding: 10px 28px;
+            border: 1px solid var(--vermillion);
+            color: var(--vermillion);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            background: var(--vermillion);
+            color: #fff;
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 2;
+            padding-top: 80px;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Map Section */
+        .map-section {
+            flex: 0 0 65%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-header {
+            margin-bottom: 30px;
+        }
+
+        .map-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .map-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 0.2em;
+        }
+
+        .map-container {
+            width: 100%;
+            position: relative;
+            border: 1px solid rgba(139, 26, 26, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(139, 26, 26, 0.08) 0%, rgba(92, 16, 16, 0.12) 100%);
+            box-shadow: 0 4px 20px rgba(100, 50, 50, 0.1);
+        }
+
+        .map-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .province-shape {
+            fill: url(#mapGradient);
+            stroke: rgba(201, 168, 76, 0.6);
+            stroke-width: 2;
+            filter: drop-shadow(0 0 20px rgba(139, 26, 26, 0.3));
+            transition: all 0.3s ease;
+        }
+
+        .province-shape:hover {
+            fill: url(#mapGradientHover);
+            filter: drop-shadow(0 0 30px rgba(139, 26, 26, 0.5));
+        }
+
+        /* Map Markers */
+        .map-marker {
+            cursor: pointer;
+        }
+
+        .marker-label,
+        .marker-label-bg {
+            transition: transform 0.3s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .map-marker:hover .marker-label,
+        .map-marker:hover .marker-label-bg {
+            transform: scale(1.5);
+        }
+
+        .marker-dot {
+            fill: var(--vermillion);
+            filter: drop-shadow(0 0 12px rgba(181, 37, 26, 0.8));
+        }
+
+        .marker-ripple {
+            fill: none;
+            stroke: var(--vermillion);
+            stroke-width: 4;
+            opacity: 0.6;
+        }
+
+        .marker-ripple.gold {
+            stroke: var(--gold);
+        }
+
+        .marker-ripple.jade {
+            stroke: var(--jade);
+        }
+
+        .marker-label {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 64px;
+            fill: var(--text-primary);
+            pointer-events: none;
+            text-shadow: 0 4px 8px rgba(255, 255, 255, 0.8);
+        }
+
+        .marker-label-bg {
+            fill: rgba(247, 243, 237, 0.9);
+            rx: 16;
+        }
+
+        /* Info Panel */
+        .info-section {
+            flex: 0 0 35%;
+            border-left: 1px solid rgba(140, 105, 55, 0.15);
+            background: linear-gradient(to right, rgba(247, 243, 237, 0.95), rgba(247, 243, 237, 0.88));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-header {
+            padding: 40px 30px 20px;
+            border-bottom: 1px solid rgba(140, 105, 55, 0.1);
+        }
+
+        .location-name {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: var(--vermillion);
+            margin-bottom: 8px;
+        }
+
+        .location-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Tabs */
+        .tabs-nav {
+            display: flex;
+            border-bottom: 1px solid rgba(140, 105, 55, 0.15);
+            background: rgba(247, 243, 237, 0.5);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 10px;
+            background: none;
+            border: none;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            letter-spacing: 0.1em;
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--vermillion);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-secondary);
+            background: rgba(140, 105, 55, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--vermillion);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            transform: scaleX(1);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 30px;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 探索发现 */
+        .heritage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .heritage-item {
+            padding: 20px;
+            border: 1px solid rgba(140, 105, 55, 0.15);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+        }
+
+        .heritage-item:hover {
+            border-color: var(--vermillion);
+            box-shadow: 0 4px 12px rgba(181, 37, 26, 0.1);
+        }
+
+        .heritage-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .heritage-level {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 2px;
+            font-weight: 400;
+        }
+
+        .heritage-level.national {
+            border-color: var(--vermillion);
+            color: var(--vermillion);
+        }
+
+        .heritage-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .heritage-inheritor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(140, 105, 55, 0.08);
+        }
+
+        .inheritor-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .inheritor-info {
+            flex: 1;
+        }
+
+        .inheritor-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .inheritor-title {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* 新闻动态 */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .news-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            border: 1px solid rgba(140, 105, 55, 0.1);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .news-item:hover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(140, 105, 55, 0.2);
+        }
+
+        .news-date {
+            flex-shrink: 0;
+            width: 50px;
+            text-align: center;
+            padding: 8px;
+            background: rgba(181, 37, 26, 0.08);
+            border-radius: 4px;
+        }
+
+        .news-day {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.4rem;
+            color: var(--vermillion);
+            line-height: 1;
+        }
+
+        .news-month {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .news-content h4 {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .news-content p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* 互动评论 */
+        .comments-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .comment-input {
+            display: flex;
+            gap: 12px;
+        }
+
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--vermillion-light), var(--vermillion));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .comment-form {
+            flex: 1;
+        }
+
+        .comment-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 1px solid rgba(140, 105, 55, 0.2);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.85rem;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        .comment-textarea:focus {
+            outline: none;
+            border-color: var(--vermillion);
+        }
+
+        .comment-submit {
+            margin-top: 10px;
+            padding: 8px 20px;
+            background: var(--vermillion);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .comment-submit:hover {
+            background: var(--vermillion-light);
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            border: 1px solid rgba(140, 105, 55, 0.08);
+        }
+
+        .comment-avatar-sm {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .comment-body {
+            flex: 1;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-author {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .comment-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .comment-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* 体验预约 */
+        .booking-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .booking-intro {
+            text-align: center;
+            padding: 20px;
+            background: rgba(139, 105, 20, 0.08);
+            border-radius: 4px;
+            border: 1px solid rgba(139, 105, 20, 0.15);
+        }
+
+        .booking-intro h3 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.4rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .booking-intro p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .booking-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+        }
+
+        .form-input {
+            padding: 10px 14px;
+            border: 1px solid rgba(140, 105, 55, 0.2);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.85rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--vermillion);
+        }
+
+        .form-select {
+            padding: 10px 14px;
+            border: 1px solid rgba(140, 105, 55, 0.2);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .booking-submit {
+            padding: 14px;
+            background: linear-gradient(135deg, var(--vermillion), var(--vermillion-light));
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.2em;
+        }
+
+        .booking-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(181, 37, 26, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 2;
+            background: #1a1208;
+            padding: 40px 60px 30px;
+            border-top: 1px solid rgba(201, 168, 76, 0.15);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.2rem;
+            color: #e8c97a;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(140, 105, 55, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(140, 105, 55, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(140, 105, 55, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .map-section,
+            .info-section {
+                flex: none;
+                width: 100%;
+            }
+
+            .map-section {
+                min-height: 500px;
+            }
+
+            .info-section {
+                border-left: none;
+                border-top: 1px solid rgba(140, 105, 55, 0.15);
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .map-section {
+                padding: 20px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="inkCanvas"></canvas>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">蜀韵·非遗行<span>SICHUAN HERITAGE TRAVEL</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">首页</a></li>
+            <li><a href="map.html" class="active">非遗地图</a></li>
+            <li><a href="route_custom.html">AI定制路线</a></li>
+            <li><a href="shop.html">文创商城</a></li>
+        </ul>
+        <a href="route_custom.html" class="nav-cta">开始定制</a>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Map Section -->
+        <div class="map-section">
+            <div class="map-header">
+                <h1 class="map-title">四川非遗地图</h1>
+                <p class="map-subtitle">SICHUAN INTANGIBLE HERITAGE MAP</p>
+            </div>
+            <div class="map-container">
+                <svg class="map-svg" viewBox="0 0 4800 3584" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#8B1A1A" />
+                            <stop offset="100%" style="stop-color:#5C1010" />
+                        </linearGradient>
+                        <linearGradient id="mapGradientHover" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#A02020" />
+                            <stop offset="100%" style="stop-color:#6A1515" />
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+                            <feMerge>
+                                <feMergeNode in="coloredBlur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Base Map Image -->
+                    <image href="assets/非遗map.png" x="0" y="0" width="4800" height="3584" />
+
+                    <!-- Clickable Markers -->
+                    <!-- 成都 (2472, 1696) -->
+                    <g class="map-marker" data-location="chengdu" onclick="selectLocation('chengdu')">
+                        <circle class="marker-dot" cx="2472" cy="1696" r="32" />
+                        <circle class="marker-ripple" cx="2472" cy="1696" r="32" />
+                        <rect class="marker-label-bg" x="2520" y="1646" width="220" height="100" />
+                        <text class="marker-label" x="2546" y="1716">成都</text>
+                    </g>
+
+                    <!-- 峨眉山 (2592, 1912) -->
+                    <g class="map-marker" data-location="emeishan" onclick="selectLocation('emeishan')">
+                        <circle class="marker-dot" cx="2592" cy="1912" r="32" />
+                        <circle class="marker-ripple" cx="2592" cy="1912" r="32" />
+                        <rect class="marker-label-bg" x="2640" y="1862" width="280" height="100" />
+                        <text class="marker-label" x="2666" y="1932">峨眉山</text>
+                    </g>
+
+                    <!-- 乐山 (2488, 2160) -->
+                    <g class="map-marker" data-location="leshan" onclick="selectLocation('leshan')">
+                        <circle class="marker-dot" cx="2488" cy="2160" r="32" />
+                        <circle class="marker-ripple" cx="2488" cy="2160" r="32" />
+                        <rect class="marker-label-bg" x="2536" y="2110" width="220" height="100" />
+                        <text class="marker-label" x="2562" y="2180">乐山</text>
+                    </g>
+
+                    <!-- 都江堰 (2440, 1496) -->
+                    <g class="map-marker" data-location="dujiangyan" onclick="selectLocation('dujiangyan')">
+                        <circle class="marker-dot" cx="2440" cy="1496" r="32" />
+                        <circle class="marker-ripple" cx="2440" cy="1496" r="32" />
+                        <rect class="marker-label-bg" x="2488" y="1446" width="280" height="100" />
+                        <text class="marker-label" x="2514" y="1516">都江堰</text>
+                    </g>
+
+                    <!-- 甘孜 (1384, 1612) -->
+                    <g class="map-marker" data-location="ganzi" onclick="selectLocation('ganzi')">
+                        <circle class="marker-dot" cx="1384" cy="1612" r="32" />
+                        <circle class="marker-ripple" cx="1384" cy="1612" r="32" />
+                        <rect class="marker-label-bg" x="1432" y="1562" width="220" height="100" />
+                        <text class="marker-label" x="1458" y="1632">甘孜</text>
+                    </g>
+
+                    <!-- 自贡 (2792, 2184) -->
+                    <g class="map-marker" data-location="zigong" onclick="selectLocation('zigong')">
+                        <circle class="marker-dot" cx="2792" cy="2184" r="32" />
+                        <circle class="marker-ripple" cx="2792" cy="2184" r="32" />
+                        <rect class="marker-label-bg" x="2840" y="2134" width="220" height="100" />
+                        <text class="marker-label" x="2866" y="2204">自贡</text>
+                    </g>
+
+                    <!-- 绵阳 (2860, 1204) -->
+                    <g class="map-marker" data-location="mianyang" onclick="selectLocation('mianyang')">
+                        <circle class="marker-dot" cx="2860" cy="1204" r="32" />
+                        <circle class="marker-ripple" cx="2860" cy="1204" r="32" />
+                        <rect class="marker-label-bg" x="2908" y="1154" width="220" height="100" />
+                        <text class="marker-label" x="2934" y="1224">绵阳</text>
+                    </g>
+
+                    <!-- 阿坝 (2208, 1008) -->
+                    <g class="map-marker" data-location="aba" onclick="selectLocation('aba')">
+                        <circle class="marker-dot" cx="2208" cy="1008" r="32" />
+                        <circle class="marker-ripple" cx="2208" cy="1008" r="32" />
+                        <rect class="marker-label-bg" x="2248" y="958" width="220" height="100" />
+                        <text class="marker-label" x="2274" y="1024">阿坝</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="info-section">
+            <div class="info-header">
+                <h2 class="location-name" id="locationName">请选择地点</h2>
+                <p class="location-desc" id="locationDesc">点击地图上的标记点，查看该地区的非遗文化与传承人信息</p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav">
+                <button class="tab-btn active" data-tab="discover">探索发现</button>
+                <button class="tab-btn" data-tab="news">新闻动态</button>
+                <button class="tab-btn" data-tab="comments">互动评论</button>
+                <button class="tab-btn" data-tab="booking">体验预约</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- 探索发现 -->
+                <div class="tab-pane active" id="tab-discover">
+                    <div class="empty-state">
+                        <div class="empty-icon">🗺</div>
+                        <p class="empty-text">请在地图上选择一个地点<br>探索当地非遗文化</p>
+                    </div>
+                </div>
+
+                <!-- 新闻动态 -->
+                <div class="tab-pane" id="tab-news">
+                    <div class="empty-state">
+                        <div class="empty-icon">📰</div>
+                        <p class="empty-text">该地区暂无新闻动态</p>
+                    </div>
+                </div>
+
+                <!-- 互动评论 -->
+                <div class="tab-pane" id="tab-comments">
+                    <div class="comments-section">
+                        <div class="comment-input">
+                            <div class="comment-avatar">我</div>
+                            <div class="comment-form">
+                                <textarea class="comment-textarea" placeholder="分享您的体验与感受..."
+                                    id="commentInput"></textarea>
+                                <button class="comment-submit" onclick="submitComment()">发表评论</button>
+                            </div>
+                        </div>
+                        <div class="comments-list" id="commentsList">
+                            <!-- Comments will be dynamically inserted -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 体验预约 -->
+                <div class="tab-pane" id="tab-booking">
+                    <div class="booking-section">
+                        <div class="booking-intro">
+                            <h3>非遗体验预约</h3>
+                            <p>选择心仪的非遗体验项目，与传承人面对面学习传统文化</p>
+                        </div>
+                        <div class="booking-form">
+                            <div class="form-group">
+                                <label class="form-label">体验项目</label>
+                                <select class="form-select" id="bookingProject">
+                                    <option value="">请选择体验项目</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">您的姓名</label>
+                                <input type="text" class="form-input" placeholder="请输入姓名" id="bookingName">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">联系电话</label>
+                                <input type="tel" class="form-input" placeholder="请输入联系电话" id="bookingPhone">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">预约日期</label>
+                                <input type="date" class="form-input" id="bookingDate">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">人数</label>
+                                <select class="form-select" id="bookingPeople">
+                                    <option value="1">1人</option>
+                                    <option value="2">2人</option>
+                                    <option value="3">3人</option>
+                                    <option value="4">4人</option>
+                                    <option value="5">5人及以上</option>
+                                </select>
+                            </div>
+                            <button class="booking-submit" onclick="submitBooking()">提交预约</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <span class="footer-brand">蜀韵·非遗行</span>
+            <span class="footer-text">© 2025 蜀韵·非遗行 版权所有 | 匠心传承 · 数字赋能</span>
+        </div>
+    </footer>
+
+    <script>
+        // Location Data
+        const locationData = {
+            chengdu: {
+                name: '成都',
+                desc: '四川省会，天府之国。拥有悠久的历史文化，是蜀文化的核心区域，孕育了众多国家级、省级非物质文化遗产。',
+                heritages: [
+                    {
+                        name: '蜀绣',
+                        level: 'national',
+                        desc: '中国四大名绣之一，针法细腻，色彩鲜亮，以芙蓉、鲤鱼等为常见题材。',
+                        inheritor: { name: '郝淑萍', title: '中国工艺美术大师' }
+                    },
+                    {
+                        name: '川剧变脸',
+                        level: 'provincial',
+                        desc: '川剧特技绝活，演员在瞬间变换脸谱，令人叹为观止。',
+                        inheritor: { name: '刘长林', title: '省级代表性传承人' }
+                    },
+                    {
+                        name: '成都漆艺',
+                        level: 'national',
+                        desc: '成都传统手工艺品，以独特的"雕漆"技法著称。',
+                        inheritor: { name: '杨莉', title: '成都市工艺美术大师' }
+                    }
+                ],
+                news: [
+                    { day: '28', month: '02', title: '2025成都非遗购物节盛大开启', desc: '汇聚全城非遗好物，体验传统手工艺魅力' },
+                    { day: '20', month: '02', title: '蜀绣新品发布：限量版熊猫系列', desc: '非遗传承人亲手制作，限量发行100套' },
+                    { day: '15', month: '02', title: '川剧进校园活动正式启动', desc: '让更多青少年了解川剧文化' }
+                ]
+            },
+            emeishan: {
+                name: '峨眉山',
+                desc: '中国佛教名山，世界文化与自然遗产。峨眉武术、峨眉茶道等非遗项目闻名遐迩。',
+                heritages: [
+                    {
+                        name: '峨眉武术',
+                        level: 'national',
+                        desc: '中国武术三大流派之一，以柔克刚、四两拨千斤为特点。',
+                        inheritor: { name: '汪健', title: '峨眉武术代表性传承人' }
+                    },
+                    {
+                        name: '峨眉山茶制作技艺',
+                        level: 'national',
+                        desc: '千年贡茶制作工艺，茶叶扁平直挺，栗香持久。',
+                        inheritor: { name: '张明华', title: '峨眉山茶制作技艺传承人' }
+                    },
+                    {
+                        name: '峨眉山佛教音乐',
+                        level: 'provincial',
+                        desc: '融合川西民间音乐与佛教音乐的独特艺术形式。',
+                        inheritor: { name: '释永寿', title: '峨眉山佛协法师' }
+                    }
+                ],
+                news: [
+                    { day: '25', month: '02', title: '峨眉武术传承人收徒仪式举行', desc: '传统拜师礼再现峨眉派功夫传承' },
+                    { day: '18', month: '02', title: '峨眉山春茶开始采摘', desc: '头茶上市，价格与往年持平' },
+                    { day: '10', month: '02', title: '峨眉山非遗体验营开营', desc: '面向全国招募武术爱好者' }
+                ]
+            },
+            leshan: {
+                name: '乐山',
+                desc: '国家历史文化名城，拥有世界最大的石刻弥勒佛坐像，历史文化底蕴深厚。',
+                heritages: [
+                    {
+                        name: '夹江年画',
+                        level: 'national',
+                        desc: '四川三大年画之一，色彩鲜艳，构图饱满，具有浓郁的乡土气息。',
+                        inheritor: { name: '张荣强', title: '夹江年画传承人' }
+                    },
+                    {
+                        name: '乐山美食烹饪技艺',
+                        level: 'provincial',
+                        desc: '麻辣鲜香、回味悠长的乐山特色美食文化。',
+                        inheritor: { name: '王建平', title: '乐山烹饪大师' }
+                    }
+                ],
+                news: [
+                    { day: '22', month: '02', title: '夹江年画赴海外展出', desc: '传统年画走进法国卢浮宫' },
+                    { day: '16', month: '02', title: '乐山非遗美食节开幕', desc: '品尝地道乐山味道' }
+                ]
+            },
+            dujiangyan: {
+                name: '都江堰',
+                desc: '世界文化遗产，中国古代水利工程的瑰宝，距今已有2000多年历史。',
+                heritages: [
+                    {
+                        name: '都江堰放水节',
+                        level: 'national',
+                        desc: '传统祭祀仪式，再现古蜀先民治水场景。',
+                        inheritor: { name: '刘应力', title: '都江堰非遗传承人' }
+                    },
+                    {
+                        name: '青城武术',
+                        level: 'provincial',
+                        desc: '融合道教文化与武术精髓的独特流派。',
+                        inheritor: { name: '刘绥滨', title: '青城派掌门' }
+                    }
+                ],
+                news: [
+                    { day: '26', month: '02', title: '2025都江堰放水节即将举行', desc: '4月2日再现古法放水盛况' }
+                ]
+            },
+            ganzi: {
+                name: '甘孜',
+                desc: '康巴藏区核心，藏族文化腹地，拥有丰富的民族非遗资源。',
+                heritages: [
+                    {
+                        name: '康定情歌',
+                        level: 'national',
+                        desc: '世界著名民歌，被誉为"东方最美的情歌"。',
+                        inheritor: { name: '扎西·德勒', title: '康定情歌传承人' }
+                    },
+                    {
+                        name: '藏族编织技艺',
+                        level: 'provincial',
+                        desc: '藏毯、氆氇等传统编织工艺，色彩绚丽，工艺精湛。',
+                        inheritor: { name: '格桑卓玛', title: '藏族编织技艺大师' }
+                    },
+                    {
+                        name: '康巴藏香制作技艺',
+                        level: 'national',
+                        desc: '采用天然药材，香气醇厚，有益身心健康。',
+                        inheritor: { name: '多吉', title: '藏香制作技艺传承人' }
+                    }
+                ],
+                news: [
+                    { day: '24', month: '02', title: '甘孜非遗体验之旅招募中', desc: '深度体验藏族文化' }
+                ]
+            },
+            zigong: {
+                name: '自贡',
+                desc: '千年盐都，恐龙之乡，以彩灯文化和盐业历史闻名于世。',
+                heritages: [
+                    {
+                        name: '自贡彩灯制作技艺',
+                        level: 'national',
+                        desc: '中国灯文化的代表，构思巧妙，制作精湛，被誉为"天下第一灯"。',
+                        inheritor: { name: '刘俊夫', title: '彩灯艺术大师' }
+                    },
+                    {
+                        name: '自贡井盐深钻汲制技艺',
+                        level: 'national',
+                        desc: '人类非物质文化的瑰宝，体现了古代劳动人民的智慧。',
+                        inheritor: { name: '王浩', title: '井盐技艺传承人' }
+                    }
+                ],
+                news: [
+                    { day: '20', month: '02', title: '自贡灯会刷新观灯人数纪录', desc: '春节期间接待游客超50万人次' }
+                ]
+            },
+            mianyang: {
+                name: '绵阳',
+                desc: '中国科技城，古蜀文明发源地之一，拥有丰富的三国文化和非遗资源。',
+                heritages: [
+                    {
+                        name: '绵阳皮影戏',
+                        level: 'provincial',
+                        desc: '融雕刻、绘画、戏曲于一体的传统艺术。',
+                        inheritor: { name: '王敬', title: '皮影戏传承人' }
+                    }
+                ],
+                news: []
+            },
+            aba: {
+                name: '阿坝',
+                desc: '藏族羌族聚居区，高原风光壮美，民族文化多元。',
+                heritages: [
+                    {
+                        name: '羌族多声部民歌',
+                        level: 'national',
+                        desc: '中国民族音乐活化石，多声部和声堪称一绝。',
+                        inheritor: { name: '羌族姐妹', title: '羌歌传承人' }
+                    },
+                    {
+                        name: '藏族唐卡',
+                        level: 'national',
+                        desc: '藏传佛教绘画艺术，色彩鲜艳，内容丰富。',
+                        inheritor: { name: '拉巴', title: '唐卡画师' }
+                    }
+                ],
+                news: []
+            }
+        };
+
+        // Comments data (simulated)
+        let commentsData = {
+            chengdu: [
+                { author: '文化爱好者', text: '蜀绣真的精美绝伦！上次在成都体验了刺绣课程，受益匪浅。', time: '2小时前' },
+                { author: '旅行达人', text: '川剧变脸太神奇了，百看不厌！', time: '昨天' }
+            ],
+            emeishan: [
+                { author: '武术爱好者', text: '峨眉山空气清新，武术底蕴深厚，值得一来！', time: '3小时前' },
+                { author: '茶文化爱好者', text: '峨眉山茶清香甘甜，推荐购买。', time: '昨天' }
+            ],
+            leshan: [
+                { author: '年画收藏者', text: '夹江年画很有收藏价值，色彩特别正！', time: '5小时前' }
+            ]
+        };
+
+        let currentLocation = null;
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Select location
+        function selectLocation(locationId) {
+            currentLocation = locationId;
+            const data = locationData[locationId];
+            if (!data) return;
+
+            // Update header
+            document.getElementById('locationName').textContent = data.name;
+            document.getElementById('locationDesc').textContent = data.desc;
+
+            // Render discover tab
+            renderDiscoverTab(data);
+
+            // Render news tab
+            renderNewsTab(data);
+
+            // Render comments
+            renderComments(locationId);
+
+            // Render booking options
+            renderBookingOptions(data);
+
+            // Switch to discover tab
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelector('[data-tab="discover"]').classList.add('active');
+            document.getElementById('tab-discover').classList.add('active');
+        }
+
+        function renderDiscoverTab(data) {
+            const container = document.getElementById('tab-discover');
+            if (!data.heritages || data.heritages.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p class="empty-text">暂无非遗项目信息</p></div>';
+                return;
+            }
+
+            let html = '<div class="heritage-list">';
+            data.heritages.forEach(h => {
+                html += `
+                    <div class="heritage-item">
+                        <div class="heritage-name">
+                            ${h.name}
+                            <span class="heritage-level ${h.level === 'national' ? 'national' : ''}">${h.level === 'national' ? '国家级' : '省级'}</span>
+                        </div>
+                        <p class="heritage-desc">${h.desc}</p>
+                        <div class="heritage-inheritor">
+                            <div class="inheritor-avatar">${h.inheritor.name.charAt(0)}</div>
+                            <div class="inheritor-info">
+                                <div class="inheritor-name">${h.inheritor.name}</div>
+                                <div class="inheritor-title">${h.inheritor.title}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderNewsTab(data) {
+            const container = document.getElementById('tab-news');
+            if (!data.news || data.news.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📰</div><p class="empty-text">暂无新闻动态</p></div>';
+                return;
+            }
+
+            let html = '<div class="news-list">';
+            data.news.forEach(n => {
+                html += `
+                    <div class="news-item">
+                        <div class="news-date">
+                            <div class="news-day">${n.day}</div>
+                            <div class="news-month">${n.month}月</div>
+                        </div>
+                        <div class="news-content">
+                            <h4>${n.title}</h4>
+                            <p>${n.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderComments(locationId) {
+            const container = document.getElementById('commentsList');
+            const comments = commentsData[locationId] || [];
+
+            if (comments.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p class="empty-text">暂无评论，快来发表第一条评论吧！</p></div>';
+                return;
+            }
+
+            let html = '';
+            comments.forEach(c => {
+                html += `
+                    <div class="comment-item">
+                        <div class="comment-avatar-sm">${c.author.charAt(0)}</div>
+                        <div class="comment-body">
+                            <div class="comment-header">
+                                <span class="comment-author">${c.author}</span>
+                                <span class="comment-time">${c.time}</span>
+                            </div>
+                            <p class="comment-text">${c.text}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function submitComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+
+            if (!currentLocation) {
+                alert('请先在地图上选择一个地点');
+                return;
+            }
+
+            if (!text) {
+                alert('请输入评论内容');
+                return;
+            }
+
+            if (!commentsData[currentLocation]) {
+                commentsData[currentLocation] = [];
+            }
+
+            commentsData[currentLocation].unshift({
+                author: '我',
+                text: text,
+                time: '刚刚'
+            });
+
+            input.value = '';
+            renderComments(currentLocation);
+            alert('评论发表成功！');
+        }
+
+        function renderBookingOptions(data) {
+            const select = document.getElementById('bookingProject');
+            select.innerHTML = '<option value="">请选择体验项目</option>';
+
+            if (!data.heritages || data.heritages.length === 0) {
+                return;
+            }
+
+            data.heritages.forEach((h, index) => {
+                select.innerHTML += `<option value="${index}">${h.name} - 体验课程</option>`;
+            });
+        }
+
+        function submitBooking() {
+            const project = document.getElementById('bookingProject').value;
+            const name = document.getElementById('bookingName').value.trim();
+            const phone = document.getElementById('bookingPhone').value.trim();
+            const date = document.getElementById('bookingDate').value;
+            const people = document.getElementById('bookingPeople').value;
+
+            if (!currentLocation) {
+                alert('请先在地图上选择一个地点');
+                return;
+            }
+            if (!project) {
+                alert('请选择体验项目');
+                return;
+            }
+            if (!name) {
+                alert('请输入姓名');
+                return;
+            }
+            if (!phone) {
+                alert('请输入联系电话');
+                return;
+            }
+            if (!date) {
+                alert('请选择预约日期');
+                return;
+            }
+
+            alert(`预约成功！\n\n项目：${document.getElementById('bookingProject').options[document.getElementById('bookingProject').selectedIndex].text}\n姓名：${name}\n日期：${date}\n人数：${people}人\n\n我们将在24小时内与您联系确认。`);
+        }
+
+        // Ink Canvas Animation
+        const canvas = document.getElementById('inkCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const blobs = Array.from({ length: 6 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 50 + Math.random() * 150,
+            vx: (Math.random() - 0.5) * 0.15,
+            vy: (Math.random() - 0.5) * 0.15,
+            hue: Math.random() > 0.5 ? 30 : (Math.random() > 0.3 ? 5 : 200),
+            alpha: 0.012 + Math.random() * 0.02
+        }));
+
+        function drawInk() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            blobs.forEach(b => {
+                b.x += b.vx;
+                b.y += b.vy;
+                if (b.x < 0 || b.x > canvas.width) b.vx *= -1;
+                if (b.y < 0 || b.y > canvas.height) b.vy *= -1;
+                const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                g.addColorStop(0, `hsla(${b.hue},40%,30%,${b.alpha})`);
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.ellipse(b.x, b.y, b.r, b.r * 0.7, Math.atan2(b.vy, b.vx), 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(drawInk);
+        }
+        drawInk();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+
+</html>

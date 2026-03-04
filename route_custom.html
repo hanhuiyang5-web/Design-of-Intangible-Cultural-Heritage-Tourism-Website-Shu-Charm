@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI定制路线 | 蜀韵·非遗行</title>
+    <meta name="description" content="智能AI为您定制专属的四川非物质文化遗产体验路线">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #f7f3ed;
+            --ink-mid: #ede8e0;
+            --ink-light: #e2dbd0;
+            --gold: #8b6914;
+            --gold-light: #b8900f;
+            --vermillion: #b5251a;
+            --vermillion-light: #c0392b;
+            --vermillion-dark: #8c1c13;
+            --jade: #1a6b5a;
+            --parchment: #1a1208;
+            --text-primary: #1a1208;
+            --text-secondary: #4a4030;
+            --text-muted: #8a7d68;
+
+            --panel-bg: rgba(255, 255, 255, 0.65);
+            --panel-border: rgba(181, 37, 26, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--text-primary);
+            font-family: 'Noto Serif SC', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 背景: 宣纸底纹与细纹 */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(181, 37, 26, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(140, 100, 80, 0.05) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        #inkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* 导航栏 */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 24px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(247, 243, 237, 0.95) 0%, rgba(247, 243, 237, 0));
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(181, 37, 26, 0.1);
+        }
+
+        .logo {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: var(--vermillion);
+            letter-spacing: 0.1em;
+            text-shadow: 0 2px 8px rgba(181, 37, 26, 0.15);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: block;
+            font-family: 'Noto Serif SC';
+            letter-spacing: 0.3em;
+            margin-top: -4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--vermillion);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--vermillion);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            padding: 10px 28px;
+            border: 1px solid var(--vermillion);
+            background: rgba(181, 37, 26, 0.05);
+            color: var(--vermillion);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            background: var(--vermillion);
+            color: #fff;
+        }
+
+        /* 主体布局 */
+        .route-container {
+            position: relative;
+            z-index: 2;
+            padding: 20px 40px 60px;
+            max-width: 1700px;
+            /* 加宽以容纳三栏 */
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr 1.1fr;
+            gap: 30px;
+            align-items: stretch;
+        }
+
+        /* 标题区域 */
+        .page-header {
+            width: 100%;
+            text-align: center;
+            padding-top: 120px;
+            padding-bottom: 28px;
+            position: relative;
+            z-index: 2;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .page-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 3.5rem;
+            color: var(--vermillion);
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 12px rgba(181, 37, 26, 0.15);
+        }
+
+        .page-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.4em;
+            border-bottom: 1px solid var(--vermillion-light);
+            display: inline-block;
+            padding-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        /* 左右两侧卡片面板 */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(181, 37, 26, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(8px);
+            animation: fadeInUp 0.8s ease-out backwards;
+            position: relative;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px dashed rgba(181, 37, 26, 0.15);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .panel-left {
+            animation-delay: 0.1s;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .panel-mid {
+            animation-delay: 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .panel-right {
+            animation-delay: 0.5s;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(247, 243, 237, 0.9) 100%);
+            border: 1px solid rgba(181, 37, 26, 0.25);
+            box-shadow: 0 10px 40px rgba(181, 37, 26, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 水墨渐变过渡 */
+        .panel-right::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--gold-light), var(--vermillion), var(--jade));
+            opacity: 0.8;
+        }
+
+        .section-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.5rem;
+            color: var(--vermillion-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(181, 37, 26, 0.1);
+            padding-bottom: 12px;
+        }
+
+        .section-title::before {
+            content: '❖';
+            color: var(--vermillion);
+            font-size: 1.2rem;
+        }
+
+        /* 标签组样式 */
+        .tag-group {
+            margin-bottom: 24px;
+        }
+
+        .tag-group-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.1em;
+        }
+
+        .tag-group-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 14px;
+            background: var(--vermillion);
+            border-radius: 2px;
+        }
+
+        .tags {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-auto-flow: row;
+            gap: 12px;
+            justify-items: stretch;
+            align-content: stretch;
+        }
+
+        /* 国风印章感标签 */
+        .tag {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(140, 105, 55, 0.3);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 按钮内文本居中 */
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            /* 让所有按钮占满当前 grid 单元格格空间 */
+        }
+
+        .tag:hover {
+            border-color: var(--vermillion);
+            color: var(--vermillion);
+            background: rgba(181, 37, 26, 0.02);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(181, 37, 26, 0.08);
+        }
+
+        .tag.active {
+            background: var(--vermillion);
+            border-color: var(--vermillion-dark);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(181, 37, 26, 0.25);
+            font-weight: 600;
+        }
+
+        /* 标签图标 - 使用文字或极简符号代替 Emoji */
+        .tag-icon {
+            opacity: 0.8;
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.1em;
+        }
+
+        .tag.active .tag-icon {
+            opacity: 1;
+            color: #fff;
+        }
+
+        /* 右侧滑块与参数 - 李克特量表样式 */
+        .param-item {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(140, 105, 55, 0.15);
+            padding: 24px;
+            border-radius: 6px;
+        }
+
+        .param-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .param-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .param-val {
+            color: var(--vermillion);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* 自定义国风量表滑动条 */
+        .likert-scale {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .scale-track {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            right: 10px;
+            height: 2px;
+            background: rgba(181, 37, 26, 0.2);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .scale-fill {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            height: 2px;
+            background: var(--vermillion);
+            transform: translateY(-50%);
+            z-index: 2;
+            transition: width 0.3s;
+        }
+
+        .scale-point {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid rgba(181, 37, 26, 0.4);
+            position: relative;
+            z-index: 3;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+        }
+
+        .scale-point:hover {
+            transform: scale(1.2);
+        }
+
+        .scale-point.active {
+            border-color: var(--vermillion);
+            background: var(--vermillion);
+            box-shadow: 0 0 10px rgba(181, 37, 26, 0.4);
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 0 5px;
+        }
+
+        /* 智能提示框 */
+        .ai-recommendation {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: linear-gradient(to right, rgba(181, 37, 26, 0.05), transparent);
+            border-left: 3px solid var(--vermillion);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-recommendation::before {
+            content: '✦';
+            color: var(--vermillion);
+            animation: pulse 2s infinite;
+        }
+
+        /* 提交生成区域 */
+        .action-panel {
+            grid-column: 1 / -1;
+            margin-top: 10px;
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px dashed rgba(181, 37, 26, 0.2);
+        }
+
+        .btn-generate {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, var(--vermillion), var(--vermillion-dark));
+            color: #fff;
+            font-size: 1.2rem;
+            font-family: 'Noto Serif SC', serif;
+            letter-spacing: 0.3em;
+            cursor: pointer;
+            border: none;
+            border-radius: 40px;
+            box-shadow: 0 10px 30px rgba(181, 37, 26, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-generate::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(181, 37, 26, 0.4);
+        }
+
+        .btn-generate:hover::before {
+            transform: translateX(100%);
+        }
+
+        /* AI 路线预览特有样式 */
+        .preview-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: 0;
+            position: relative;
+        }
+
+        .preview-empty {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-top: 120px;
+        }
+
+        .preview-empty::before {
+            content: '🗺';
+            font-size: 3rem;
+            opacity: 0.4;
+            filter: grayscale(100%) sepia(50%) hue-rotate(-50deg);
+        }
+
+        /* 路线节点轴线 */
+        .route-timeline {
+            width: 100%;
+            display: none;
+            /* 初始隐藏 */
+            flex-direction: column;
+            gap: 24px;
+            position: relative;
+            text-align: left;
+            margin-top: 0;
+        }
+
+        .route-timeline::before {
+            content: '';
+            position: absolute;
+            left: 17px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: linear-gradient(to bottom, rgba(181, 37, 26, 0.4), transparent);
+        }
+
+        .route-node {
+            display: flex;
+            gap: 20px;
+            position: relative;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+
+        .node-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid var(--vermillion);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            font-weight: bold;
+            font-family: 'ZCOOL XiaoWei', serif;
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(181, 37, 26, 0.2);
+        }
+
+        .node-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(140, 105, 55, 0.15);
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 2px 4px 12px rgba(100, 70, 30, 0.05);
+            position: relative;
+        }
+
+        .node-content::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 12px;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-left: 1px solid rgba(140, 105, 55, 0.15);
+            border-bottom: 1px solid rgba(140, 105, 55, 0.15);
+            transform: rotate(45deg);
+        }
+
+        .node-title {
+            font-size: 1.05rem;
+            color: var(--vermillion-dark);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .node-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .node-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            margin-top: 8px;
+            background: rgba(181, 37, 26, 0.05);
+            color: var(--vermillion);
+            font-size: 0.65rem;
+            border: 1px solid rgba(181, 37, 26, 0.1);
+        }
+
+        /* 正在生成动画 */
+        .generating-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(247, 243, 237, 0.9);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(181, 37, 26, 0.1);
+            border-top-color: var(--vermillion);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .gen-text {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--vermillion-dark);
+            letter-spacing: 0.2em;
+            animation: pulse 2s infinite;
+        }
+
+        /* 动画 */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: var(--parchment);
+            padding: 40px 60px 30px;
+            border-top: 1px solid rgba(201, 168, 76, 0.15);
+            margin-top: 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-content {
+            max-width: 1700px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.2rem;
+            color: #e8c97a;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        @media (max-width: 1200px) {
+            .route-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="inkCanvas"></canvas>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">蜀韵·非遗行<span>SICHUAN HERITAGE TRAVEL</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">首页</a></li>
+            <li><a href="map.html">非遗地图</a></li>
+            <li><a href="route_custom.html" class="active">AI定制路线</a></li>
+            <li><a href="shop.html">文创商城</a></li>
+        </ul>
+        <a href="route_custom.html" class="nav-cta">开始定制</a>
+    </nav>
+
+    <div style="width: 100%; position: relative; z-index: 2;">
+        <div class="page-header">
+            <h1 class="page-title">AI定制路线</h1>
+            <div class="page-subtitle">AI INTELLECTUAL ITINERARY</div>
+        </div>
+    </div>
+
+    <div class="route-container">
+        <!-- 左侧：非遗标签定制 -->
+        <div class="panel panel-left">
+            <h2 class="section-title">非遗标签定制</h2>
+
+            <div class="tag-group">
+                <div class="tag-group-title">出行体验偏好</div>
+                <div class="tags">
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">📷</span>打卡出片</div>
+                    <div class="tag active" onclick="toggleTag(this)"><span class="tag-icon">🍃</span>自由闲适</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🎭</span>深度沉浸</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">👨‍👩‍👧</span>亲子研学</div>
+                </div>
+            </div>
+
+            <div class="tag-group">
+                <div class="tag-group-title">地理生态非遗主题</div>
+                <div class="tags">
+                    <div class="tag active" onclick="toggleTag(this)"><span class="tag-icon">🏔</span>藏羌环线</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🎋</span>川西竹海</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">⛰</span>峨眉雅韵</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🌊</span>都江堰水利</div>
+                </div>
+            </div>
+
+            <div class="tag-group">
+                <div class="tag-group-title">历史人文非遗主题</div>
+                <div class="tags">
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">⚔</span>蜀道三国</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🏮</span>古蜀名镇</div>
+                    <div class="tag active" onclick="toggleTag(this)"><span class="tag-icon">👥</span>巴蜀民俗</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">📜</span>金沙寻迹</div>
+                </div>
+            </div>
+
+            <div class="tag-group">
+                <div class="tag-group-title">技艺体验类别</div>
+                <div class="tags">
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🪡</span>蜀锦蜀绣</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🎨</span>非遗彩灯</div>
+                    <div class="tag active" onclick="toggleTag(this)"><span class="tag-icon">🫖</span>功夫茶艺</div>
+                    <div class="tag" onclick="toggleTag(this)"><span class="tag-icon">🥢</span>川菜烹饪</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间：体验参数设定 -->
+        <div class="panel panel-mid">
+            <h2 class="section-title">体验参数设定</h2>
+
+            <!-- 体验深度 (量表) -->
+            <div class="param-item">
+                <div class="param-header">
+                    <span class="param-name">文化体验深度</span>
+                    <span class="param-val" id="depthVal">观摩参观</span>
+                </div>
+                <div class="likert-scale" id="scale-depth">
+                    <div class="scale-track"></div>
+                    <div class="scale-fill" style="width: 25%"></div>
+                    <div class="scale-point" onclick="setLikert('depth', 0, '走马观花')"></div>
+                    <div class="scale-point active" onclick="setLikert('depth', 1, '观摩参观')"></div>
+                    <div class="scale-point" onclick="setLikert('depth', 2, '轻度参与')"></div>
+                    <div class="scale-point" onclick="setLikert('depth', 3, '拜师学艺')"></div>
+                    <div class="scale-point" onclick="setLikert('depth', 4, '传承研学')"></div>
+                </div>
+                <div class="scale-labels">
+                    <span>观光打卡</span>
+                    <span>专业研学</span>
+                </div>
+                <div class="ai-recommendation" id="rec-depth">
+                    AI适配：为您安排传统工作坊的初步手工体验环节。
+                </div>
+            </div>
+
+            <!-- 行程节奏 (量表) -->
+            <div class="param-item">
+                <div class="param-header">
+                    <span class="param-name">行程节奏控制</span>
+                    <span class="param-val" id="paceVal">适中平衡</span>
+                </div>
+                <div class="likert-scale" id="scale-pace">
+                    <div class="scale-track"></div>
+                    <div class="scale-fill" style="width: 50%"></div>
+                    <div class="scale-point" onclick="setLikert('pace', 0, '特种兵式')"></div>
+                    <div class="scale-point" onclick="setLikert('pace', 1, '紧凑充实')"></div>
+                    <div class="scale-point active" onclick="setLikert('pace', 2, '适中平衡')"></div>
+                    <div class="scale-point" onclick="setLikert('pace', 3, '悠闲放松')"></div>
+                    <div class="scale-point" onclick="setLikert('pace', 4, '康养慢游')"></div>
+                </div>
+                <div class="scale-labels">
+                    <span>效率优先</span>
+                    <span>放空慢游</span>
+                </div>
+                <div class="ai-recommendation" id="rec-pace">
+                    AI推荐：每日安排2-3个核心非遗点位，留足餐饮及休整时间。
+                </div>
+            </div>
+
+            <!-- 出行方式 -->
+            <div class="param-item">
+                <div class="param-header">
+                    <span class="param-name">出行方式设定</span>
+                </div>
+                <div class="tags">
+                    <div class="tag active" onclick="selectRadio(this, 'transport')">🚗 自驾出行</div>
+                    <div class="tag" onclick="selectRadio(this, 'transport')">🚆 高铁公共</div>
+                    <div class="tag" onclick="selectRadio(this, 'transport')">🚐 专属包车</div>
+                </div>
+                <div class="ai-recommendation" id="rec-transport" style="margin-top:20px;">
+                    AI配制：将优先沿川藏线、成雅高速规划，提供沿途非遗停车歇息点。
+                </div>
+            </div>
+
+            <!-- 预算规划 -->
+            <div class="param-item">
+                <div class="param-header">
+                    <span class="param-name">偏好预算档位</span>
+                </div>
+                <div class="tags">
+                    <div class="tag" onclick="selectRadio(this, 'budget')">🌾 经济穷游</div>
+                    <div class="tag active" onclick="selectRadio(this, 'budget')">🏮 舒适体验</div>
+                    <div class="tag" onclick="selectRadio(this, 'budget')">🏅 尊享奢华</div>
+                </div>
+            </div>
+
+            <div class="action-panel">
+                <button class="btn-generate" onclick="generateRoute()">✦ 一键生成专属非遗路线</button>
+            </div>
+        </div>
+
+        <!-- 右侧：AI 路线预览 -->
+        <div class="panel panel-right">
+            <h2 class="section-title">AI专属路线预览</h2>
+
+            <div class="preview-content" id="preview-box">
+                <div class="preview-empty" id="preview-empty">
+                    <span>您的定制路线将在这里生成</span>
+                    <span style="font-size: 0.75rem; color: rgba(181, 37, 26, 0.4)">请配置参数并点击生成按钮</span>
+                </div>
+
+                <div class="route-timeline" id="route-timeline">
+                    <!-- 动态插入节点 -->
+                </div>
+            </div>
+
+            <!-- 加载蒙版 -->
+            <div class="generating-overlay" id="gen-overlay">
+                <div class="spinner"></div>
+                <div class="gen-text">AI正在为您深度演算...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <span class="footer-brand">蜀韵·非遗行</span>
+            <span class="footer-text">© 2026 蜀韵·非遗行 版权所有 | 匠心传承 · 数字赋能</span>
+        </div>
+    </footer>
+
+    <script>
+        // JS Logic for the custom UI
+        function toggleTag(el) {
+            el.classList.toggle('active');
+        }
+
+        function selectRadio(el, group) {
+            // Find parent tags container
+            const siblings = el.parentElement.querySelectorAll('.tag');
+            siblings.forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+
+            // Dynamic text logic
+            if (group === 'transport') {
+                const rec = document.getElementById('rec-transport');
+                if (el.innerText.includes('自驾出行')) rec.innerText = 'AI配制：将优先沿川藏线、成雅高速规划，提供沿途非遗停车歇息点。';
+                if (el.innerText.includes('高铁公共')) rec.innerText = 'AI配制：优先围绕成绵乐城际铁路沿线进行节点匹配，提供最省心的绿色出行方案。';
+                if (el.innerText.includes('专属包车')) rec.innerText = 'AI配制：为您匹配具备非遗金牌讲解资质的司导，提供全程一站式服务。';
+            }
+        }
+
+        // Logic for Likert Scale
+        const depthText = ["走马观花", "观摩参观", "轻度参与", "拜师学艺", "传承研学"];
+        const depthAi = [
+            "AI适配：仅为您安排途径非遗展馆时的短暂停留打卡。",
+            "AI适配：为您安排传统工作坊的参观及基础了解环节。",
+            "AI适配：将包含1-2小时的手工亲子/DIY体验，亲手制作纪念品。",
+            "AI适配：为您预约省级传承人，开展半天以上的深度技艺传授互动。",
+            "AI适配：属于深度文化浸润之旅，将包含数日的学徒级非遗项目深研。"
+        ];
+
+        const paceText = ["特种兵式", "紧凑充实", "适中平衡", "悠闲放松", "康养慢游"];
+        const paceAi = [
+            "AI推荐：最高效的行程规划，日均打卡5-6个高密度点位，适合年轻活力群体。",
+            "AI推荐：充实的形成节奏，重点兼顾，日均3-4个点位连贯推进。",
+            "AI推荐：合理的舒适安排，每日2-3个核心感受点，劳逸结合。",
+            "AI推荐：慢下脚步，每天仅安排1-2个核心点，余下时间享受当地茶馆或风貌。",
+            "AI推荐：极致放松，一地待多日，深度融入当地市井生活与非遗慢时光。"
+        ];
+
+        function setLikert(type, index, textVal) {
+            const scaleDiv = document.getElementById('scale-' + type);
+            const points = scaleDiv.querySelectorAll('.scale-point');
+            const fill = scaleDiv.querySelector('.scale-fill');
+
+            // Update UI
+            points.forEach((p, i) => {
+                if (i === index) p.classList.add('active');
+                else p.classList.remove('active');
+            });
+
+            // 4 intervals total, so each is 25%
+            fill.style.width = (index * 25) + '%';
+
+            // Text updating
+            document.getElementById(type + 'Val').innerText = textVal;
+            if (type === 'depth') {
+                document.getElementById('rec-depth').innerText = depthAi[index];
+            } else if (type === 'pace') {
+                document.getElementById('rec-pace').innerText = paceAi[index];
+            }
+        }
+
+        /* 生成路线交互逻辑 */
+        function generateRoute() {
+            const overlay = document.getElementById('gen-overlay');
+            const emptyState = document.getElementById('preview-empty');
+            const timeline = document.getElementById('route-timeline');
+
+            // 每次点击清空并展示加载动画
+            overlay.style.display = 'flex';
+            timeline.style.display = 'none';
+            emptyState.style.display = 'none';
+
+            // 模拟 1.5s AI 生成等待时间
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                timeline.style.display = 'flex';
+
+                // 根据所选参数，动态生成一套路线节点HTML (固定假数据演示)
+                timeline.innerHTML = `
+                    <div class="route-node" style="animation-delay: 0s;">
+                        <div class="node-dot">1</div>
+                        <div class="node-content">
+                            <div class="node-title">杜甫草堂 & 蜀锦织绣博物馆</div>
+                            <div class="node-desc">探索诗圣故居，下午前往蜀锦博物馆进行文化打卡，感受千年锦绣的视觉震撼。</div>
+                            <div class="node-tag">行摄打卡</div>
+                            <div class="node-tag">巴蜀文化</div>
+                        </div>
+                    </div>
+                    <div class="route-node" style="animation-delay: 0.2s;">
+                        <div class="node-dot">2</div>
+                        <div class="node-content">
+                            <div class="node-title">文殊院 & 川茶体验馆</div>
+                            <div class="node-desc">漫步青石板路，在老茶馆落座，体验盖碗茶的市井闲适与传承数百年的掺茶绝技。</div>
+                            <div class="node-tag">自由闲适</div>
+                            <div class="node-tag">非遗体验</div>
+                        </div>
+                    </div>
+                    <div class="route-node" style="animation-delay: 0.4s;">
+                        <div class="node-dot">3</div>
+                        <div class="node-content">
+                            <div class="node-title">蜀风雅韵戏院</div>
+                            <div class="node-desc">夜晚欣赏地道川剧变脸、吐火及木偶戏表演，全方位感受川剧这一非遗明珠的魅力。</div>
+                            <div class="node-tag">深度沉浸</div>
+                        </div>
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        // Animated Ink canvas logic
+        const canvas = document.getElementById('inkCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const blobs = Array.from({ length: 6 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 50 + Math.random() * 150,
+            vx: (Math.random() - 0.5) * 0.15,
+            vy: (Math.random() - 0.5) * 0.15,
+            hue: Math.random() > 0.5 ? 30 : (Math.random() > 0.3 ? 5 : 200),
+            alpha: 0.01 + Math.random() * 0.02
+        }));
+
+        function drawInk() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            blobs.forEach(b => {
+                b.x += b.vx;
+                b.y += b.vy;
+                if (b.x < 0 || b.x > canvas.width) b.vx *= -1;
+                if (b.y < 0 || b.y > canvas.height) b.vy *= -1;
+                const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                g.addColorStop(0, `hsla(${b.hue},40%,30%,${b.alpha})`);
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.ellipse(b.x, b.y, b.r, b.r * 0.7, Math.atan2(b.vy, b.vx), 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(drawInk);
+        }
+        drawInk();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+
+</html>

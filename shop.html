@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文创商城 | 蜀韵·非遗行</title>
+    <meta name="description" content="蜀韵非遗行官方商城 — 发现非遗之美，共创专属好物。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #f7f3ed;
+            --ink-mid: #ede8e0;
+            --ink-light: #e2dbd0;
+            --gold: #8b6914;
+            --gold-light: #b8900f;
+            --vermillion: #b5251a;
+            --vermillion-light: #c0392b;
+            --vermillion-dark: #8c1c13;
+            --jade: #1a6b5a;
+            --parchment: #1a1208;
+            --text-primary: #1a1208;
+            --text-secondary: #4a4030;
+            --text-muted: #8a7d68;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--text-primary);
+            font-family: 'Noto Serif SC', serif;
+            overflow-x: hidden;
+        }
+
+        /* =============== 宣纸底纹 =============== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(ellipse at 75% 15%, rgba(181, 37, 26, 0.04) 0%, transparent 45%),
+                radial-gradient(ellipse at 25% 85%, rgba(140, 100, 80, 0.05) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* =============== 导航栏 =============== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 24px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(247, 243, 237, 0.96), rgba(247, 243, 237, 0));
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(181, 37, 26, 0.08);
+        }
+
+        .logo {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: var(--vermillion);
+            letter-spacing: 0.1em;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: block;
+            font-family: 'Noto Serif SC', serif;
+            letter-spacing: 0.3em;
+            margin-top: -4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--vermillion);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--vermillion);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            padding: 10px 28px;
+            border: 1px solid var(--vermillion);
+            background: rgba(181, 37, 26, 0.05);
+            color: var(--vermillion);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            transition: all 0.3s;
+        }
+
+        .nav-cta:hover {
+            background: var(--vermillion);
+            color: #fff;
+        }
+
+        /* =============== 一、英雄头部区 =============== */
+        .shop-hero {
+            position: relative;
+            z-index: 1;
+            padding: 140px 80px 60px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .hero-left {
+            max-width: 520px;
+        }
+
+        .hero-left h1 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 4.5rem;
+            color: var(--vermillion);
+            line-height: 1.15;
+            letter-spacing: 0.1em;
+            text-shadow: 0 4px 20px rgba(181, 37, 26, 0.12);
+            animation: fadeInUp 0.8s ease backwards;
+        }
+
+        .hero-left p {
+            margin-top: 24px;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 2;
+            letter-spacing: 0.15em;
+            animation: fadeInUp 0.8s 0.2s ease backwards;
+        }
+
+        .hero-right {
+            display: flex;
+            gap: 12px;
+            animation: fadeInUp 0.8s 0.3s ease backwards;
+        }
+
+        .stat-pill {
+            background: rgba(181, 37, 26, 0.06);
+            border: 1px solid rgba(181, 37, 26, 0.15);
+            padding: 16px 24px;
+            border-radius: 6px;
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .stat-pill strong {
+            display: block;
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.6rem;
+            color: var(--vermillion);
+        }
+
+        .stat-pill small {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        /* =============== 二、横向商品长卷 =============== */
+        .scroll-section {
+            position: relative;
+            z-index: 1;
+            padding: 0 80px 60px;
+        }
+
+        .section-label {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.3rem;
+            color: var(--vermillion-dark);
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 28px;
+            height: 2px;
+            background: var(--vermillion);
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(181, 37, 26, 0.12);
+        }
+
+        .product-rail {
+            display: flex;
+            gap: 28px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .product-rail::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .product-rail::-webkit-scrollbar-track {
+            background: rgba(181, 37, 26, 0.05);
+            border-radius: 2px;
+        }
+
+        .product-rail::-webkit-scrollbar-thumb {
+            background: rgba(181, 37, 26, 0.2);
+            border-radius: 2px;
+        }
+
+        .product-card {
+            flex: 0 0 220px;
+            scroll-snap-align: start;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(181, 37, 26, 0.08);
+            border-radius: 8px;
+            padding: 24px 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            text-align: center;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--vermillion);
+            transition: width 0.3s;
+        }
+
+        .product-card:hover::before,
+        .product-card.selected::before {
+            width: 80%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(181, 37, 26, 0.08);
+        }
+
+        .product-card.selected {
+            border-color: var(--vermillion);
+            box-shadow: 0 12px 36px rgba(181, 37, 26, 0.12);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .pc-icon {
+            font-size: 2.8rem;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .pc-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .pc-origin {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        .pc-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(181, 37, 26, 0.2);
+            color: var(--vermillion);
+            background: rgba(181, 37, 26, 0.03);
+        }
+
+        /* =============== 三、定制工坊区（核心交互） =============== */
+        .workshop-section {
+            position: relative;
+            z-index: 1;
+            padding: 0 80px 80px;
+        }
+
+        .workshop-wrapper {
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(181, 37, 26, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(181, 37, 26, 0.04);
+        }
+
+        .workshop-header {
+            padding: 36px 48px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .workshop-header h2 {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.5rem;
+            color: var(--vermillion-dark);
+        }
+
+        .workshop-header .hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            border: 1px dashed rgba(181, 37, 26, 0.2);
+            padding: 6px 16px;
+            border-radius: 4px;
+        }
+
+        .workshop-body {
+            padding: 32px 48px 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+
+        /* 左半：元素拆解 */
+        .craft-options {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .craft-group {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .craft-group::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 4px;
+            bottom: 4px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--vermillion), transparent);
+        }
+
+        .cg-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cg-price {
+            font-size: 0.75rem;
+            color: var(--vermillion);
+            font-weight: 400;
+        }
+
+        .cg-opts {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cg-opt {
+            padding: 8px 18px;
+            background: transparent;
+            border: 1px solid rgba(140, 105, 55, 0.25);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.25s;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .cg-opt:hover {
+            border-color: var(--vermillion-light);
+            color: var(--vermillion);
+        }
+
+        .cg-opt.active {
+            background: var(--vermillion);
+            color: #fff;
+            border-color: var(--vermillion-dark);
+            box-shadow: 0 4px 14px rgba(181, 37, 26, 0.2);
+        }
+
+        /* 右半：AI画布 */
+        .ai-stage {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-frame {
+            position: relative;
+            background: #fff;
+            border: 1px solid rgba(140, 105, 55, 0.2);
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* 宣纸画框效果 */
+        .canvas-frame::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(181, 37, 26, 0.08);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .canvas-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(45deg, transparent, transparent 12px, rgba(140, 105, 55, 0.015) 12px, rgba(140, 105, 55, 0.015) 24px);
+            pointer-events: none;
+        }
+
+        .canvas-empty {
+            position: relative;
+            z-index: 2;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 2;
+            letter-spacing: 0.1em;
+        }
+
+        .canvas-empty .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+            display: block;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(247, 243, 237, 0.92);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .canvas-overlay .spinner {
+            width: 56px;
+            height: 56px;
+            border: 2px solid transparent;
+            border-top-color: var(--vermillion);
+            border-bottom-color: var(--vermillion);
+            border-radius: 50%;
+            animation: spinInk 1.4s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        .canvas-overlay .loading-text {
+            color: var(--vermillion-dark);
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+        }
+
+        .canvas-result {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            /* 纯 CSS 渐变模拟定制图案 */
+            background:
+                radial-gradient(circle at 30% 40%, rgba(181, 37, 26, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(140, 105, 55, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(26, 107, 90, 0.08) 0%, transparent 60%),
+                conic-gradient(from 45deg at 50% 50%, rgba(181, 37, 26, 0.04), rgba(140, 105, 55, 0.06), rgba(26, 107, 90, 0.04), rgba(181, 37, 26, 0.04)),
+                var(--ink);
+            animation: fadeIn 1s ease;
+        }
+
+        .canvas-result .stamp {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            border: 2px solid var(--vermillion);
+            color: var(--vermillion);
+            padding: 8px 14px;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            transform: rotate(-8deg);
+            opacity: 0.7;
+        }
+
+        .btn-forge {
+            width: 100%;
+            padding: 18px 0;
+            background: linear-gradient(135deg, var(--vermillion), var(--vermillion-dark));
+            color: #fff;
+            border: none;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.3em;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(181, 37, 26, 0.25);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-forge::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .btn-forge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(181, 37, 26, 0.35);
+        }
+
+        .btn-forge:hover::before {
+            transform: translateX(100%);
+        }
+
+        /* =============== 四、结缘下单面板 =============== */
+        .checkout-section {
+            position: relative;
+            z-index: 1;
+            padding: 0 80px 100px;
+        }
+
+        .checkout-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border: 1px solid rgba(181, 37, 26, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 16px 48px rgba(181, 37, 26, 0.04);
+        }
+
+        /* 左: 账单 */
+        .co-receipt {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 40px;
+            backdrop-filter: blur(8px);
+        }
+
+        .co-receipt h3 {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.2rem;
+            color: var(--vermillion-dark);
+            margin-bottom: 28px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(181, 37, 26, 0.1);
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .bill-total {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px dashed rgba(181, 37, 26, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .bill-total .amount {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 2.2rem;
+            color: var(--vermillion);
+        }
+
+        /* 右: 物流 */
+        .co-delivery {
+            background: var(--parchment);
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .co-delivery h3 {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.2rem;
+            color: var(--gold-light);
+            margin-bottom: 28px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+        }
+
+        .delivery-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .dt-btn {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 0.82rem;
+            cursor: pointer;
+            border: 1px solid rgba(201, 168, 76, 0.25);
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            transition: all 0.3s;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .dt-btn.active {
+            background: rgba(201, 168, 76, 0.15);
+            color: var(--gold-light);
+            border-color: var(--gold-light);
+        }
+
+        .ship-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .ship-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.25);
+            padding: 10px 0;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.9);
+            outline: none;
+        }
+
+        .ship-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .ship-input:focus {
+            border-bottom-color: var(--gold-light);
+        }
+
+        .ship-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            padding: 10px;
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Noto Serif SC', serif;
+            outline: none;
+            border-radius: 4px;
+        }
+
+        .ship-select option {
+            background: var(--parchment);
+        }
+
+        .btn-pay {
+            margin-top: 28px;
+            width: 100%;
+            padding: 16px 0;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--parchment);
+            border: none;
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.15rem;
+            letter-spacing: 0.5em;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .btn-pay:hover {
+            box-shadow: 0 8px 24px rgba(184, 144, 15, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* =============== Footer =============== */
+        footer {
+            background: var(--parchment);
+            padding: 40px 80px 30px;
+            border-top: 1px solid rgba(201, 168, 76, 0.12);
+            z-index: 1;
+            position: relative;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-brand {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1.2rem;
+            color: #e8c97a;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        /* =============== 动画 =============== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes spinInk {
+            0% {
+                transform: rotate(0deg) scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.08);
+                opacity: 1;
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+                opacity: 0.6;
+            }
+        }
+
+        /* 滚动触发淡入 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =============== 响应式 =============== */
+        @media (max-width: 1100px) {
+            .shop-hero {
+                flex-direction: column;
+                padding: 120px 40px 40px;
+            }
+
+            .scroll-section,
+            .workshop-section,
+            .checkout-section {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+
+            .workshop-body {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .shop-hero {
+                padding: 100px 20px 30px;
+            }
+
+            .hero-left h1 {
+                font-size: 2.8rem;
+            }
+
+            .scroll-section,
+            .workshop-section,
+            .checkout-section {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .workshop-header,
+            .workshop-body {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .product-card {
+                flex: 0 0 170px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">蜀韵·非遗行<span>SICHUAN HERITAGE TRAVEL</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">首页</a></li>
+            <li><a href="map.html">非遗地图</a></li>
+            <li><a href="route_custom.html">AI定制路线</a></li>
+            <li><a href="shop.html" class="active">文创商城</a></li>
+        </ul>
+        <a href="route_custom.html" class="nav-cta">开始定制</a>
+    </nav>
+
+    <!-- ======== 一、英雄区 ======== -->
+    <section class="shop-hero">
+        <div class="hero-left">
+            <h1>匠心<br>共造坊</h1>
+            <p>从古法蜀锦到银花丝工艺，在这里发掘非遗基因，<br>由AI为您拆解千年技法，定制独一无二的文创好物。</p>
+        </div>
+        <div class="hero-right">
+            <div class="stat-pill"><strong>126</strong><small>非遗匠品</small></div>
+            <div class="stat-pill"><strong>38</strong><small>合作传承人</small></div>
+            <div class="stat-pill"><strong>AI</strong><small>智能共创</small></div>
+        </div>
+    </section>
+
+    <!-- ======== 二、横向长卷商品区 ======== -->
+    <section class="scroll-section reveal">
+        <div class="section-label">甄选好物 · 横向长卷</div>
+        <div class="product-rail" id="product-rail">
+            <div class="product-card selected" onclick="selectProduct(this, '蜀锦茶杯垫')">
+                <div class="pc-icon">🍵</div>
+                <div class="pc-name">蜀锦茶杯垫</div>
+                <div class="pc-origin">源自 · 蜀锦织造</div>
+                <div class="pc-badge">支持AI解构</div>
+            </div>
+            <div class="product-card" onclick="selectProduct(this, '竹编小轩灯')">
+                <div class="pc-icon">🏮</div>
+                <div class="pc-name">竹编小轩灯</div>
+                <div class="pc-origin">源自 · 青神竹编</div>
+                <div class="pc-badge">匠人手作</div>
+            </div>
+            <div class="product-card" onclick="selectProduct(this, '银花丝胸针')">
+                <div class="pc-icon">🏵️</div>
+                <div class="pc-name">银花丝胸针</div>
+                <div class="pc-origin">源自 · 成都银丝</div>
+                <div class="pc-badge">支持AI解构</div>
+            </div>
+            <div class="product-card" onclick="selectProduct(this, '漆器妆奁')">
+                <div class="pc-icon">🧰</div>
+                <div class="pc-name">漆器妆奁</div>
+                <div class="pc-origin">源自 · 凉山漆艺</div>
+                <div class="pc-badge">国粹珍藏</div>
+            </div>
+            <div class="product-card" onclick="selectProduct(this, '蜀绣丝巾')">
+                <div class="pc-icon">🧣</div>
+                <div class="pc-name">蜀绣丝巾</div>
+                <div class="pc-origin">源自 · 蜀绣技法</div>
+                <div class="pc-badge">支持款式微调</div>
+            </div>
+            <div class="product-card" onclick="selectProduct(this, '三星堆折扇')">
+                <div class="pc-icon">🪭</div>
+                <div class="pc-name">三星堆折扇</div>
+                <div class="pc-origin">源自 · 广汉遗韵</div>
+                <div class="pc-badge">支持AI解构</div>
+            </div>
+            <div class="product-card" onclick="selectProduct(this, '川茶礼盒装')">
+                <div class="pc-icon">🫖</div>
+                <div class="pc-name">川茶礼盒装</div>
+                <div class="pc-origin">源自 · 蒙顶茶艺</div>
+                <div class="pc-badge">节庆限定</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 三、AI 共创工坊 ======== -->
+    <section class="workshop-section reveal">
+        <div class="workshop-wrapper">
+            <div class="workshop-header">
+                <h2>❖ 非遗工艺解构 · AI共创工坊</h2>
+                <span class="hint">当前：蜀锦茶杯垫</span>
+            </div>
+            <div class="workshop-body">
+                <!-- 左: 配方选择 -->
+                <div class="craft-options">
+                    <div class="craft-group">
+                        <div class="cg-label">
+                            <span>甄选载体材质</span>
+                            <span class="cg-price">¥45 基础工费</span>
+                        </div>
+                        <div class="cg-opts">
+                            <button class="cg-opt active" onclick="pickOpt(this)">百年软木底 (+¥0)</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">川西老檀木 (+¥50)</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">手工陶瓷胎 (+¥80)</button>
+                        </div>
+                    </div>
+                    <div class="craft-group">
+                        <div class="cg-label"><span>提取主视觉图腾</span></div>
+                        <div class="cg-opts">
+                            <button class="cg-opt active" onclick="pickOpt(this)">三星堆神鸟纹</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">蜀锦芙蓉花</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">青神方竹格</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">汉砖几何纹</button>
+                        </div>
+                    </div>
+                    <div class="craft-group">
+                        <div class="cg-label"><span>调控核心色系</span></div>
+                        <div class="cg-opts">
+                            <button class="cg-opt active" onclick="pickOpt(this)">青花靛蓝</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">宣纸朱砂</button>
+                            <button class="cg-opt" onclick="pickOpt(this)">石绿赭石</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右: AI 画布 -->
+                <div class="ai-stage">
+                    <div class="canvas-frame" id="ai-canvas">
+                        <div class="canvas-empty" id="canvas-empty">
+                            <span class="icon">🖌️</span>
+                            「 选定非遗配方 · 点燃数字匠心 」<br>
+                            AI将基于您的参数重组视觉样品
+                        </div>
+                        <div class="canvas-overlay" id="canvas-overlay">
+                            <div class="spinner"></div>
+                            <div class="loading-text">提炼非遗图谱 · 匹配大师技法...</div>
+                        </div>
+                        <div class="canvas-result" id="canvas-result">
+                            <div class="stamp">蜀韵 · 匠造</div>
+                        </div>
+                    </div>
+                    <button class="btn-forge" onclick="forgeDesign()">点燃数字匠心 · 生成样式</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 四、结缘结算 ======== -->
+    <section class="checkout-section reveal">
+        <div class="section-label">结缘履约 · 下单出仓</div>
+        <div class="checkout-wrapper">
+            <!-- 左: 账单 -->
+            <div class="co-receipt">
+                <h3>📜 结缘清单</h3>
+                <div class="bill-row"><span>文创衍生品</span><span id="bill-name">『蜀锦茶杯垫』定制版</span></div>
+                <div class="bill-row"><span>材质辅料工费</span><span id="bill-mat">¥45.00</span></div>
+                <div class="bill-row"><span>数字设计打版费</span><span>¥100.00</span></div>
+                <div class="bill-total">
+                    <span style="font-weight: 700;">合计结缘金</span>
+                    <span class="amount" id="bill-total"><small style="font-size:0.45em">¥</small>145</span>
+                </div>
+            </div>
+            <!-- 右: 物流 -->
+            <div class="co-delivery">
+                <h3>📦 交付方式</h3>
+                <div class="delivery-tabs">
+                    <button class="dt-btn active" onclick="switchShip(0)">顺丰云仓邮递</button>
+                    <button class="dt-btn" onclick="switchShip(1)">酒店线下自提</button>
+                </div>
+                <div class="ship-form" id="ship-express">
+                    <input type="text" class="ship-input" placeholder="收件人尊姓大名">
+                    <input type="tel" class="ship-input" placeholder="联系电话">
+                    <input type="text" class="ship-input" placeholder="送达府邸祥址（省、市、区、门牌号）">
+                </div>
+                <div class="ship-form" id="ship-pickup" style="display: none;">
+                    <select class="ship-select">
+                        <option value="">请选择合作提货驿站 / 酒店</option>
+                        <option value="1">成都博舍 (The Temple House)</option>
+                        <option value="2">都江堰融创万达嘉华酒店</option>
+                        <option value="3">峨眉山蓝光己庄酒店</option>
+                        <option value="4">锦江宾馆非遗专柜</option>
+                    </select>
+                </div>
+                <button class="btn-pay">结 缘 支 付</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <span class="footer-brand">蜀韵·非遗行</span>
+            <span class="footer-text">© 2026 蜀韵·非遗行 版权所有 | 匠心传承 · 数字赋能</span>
+        </div>
+    </footer>
+
+    <script>
+        /* ======= 滚动触发淡入 ======= */
+        const revealEls = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+        revealEls.forEach(el => observer.observe(el));
+
+        /* ======= 商品选中 ======= */
+        function selectProduct(el, name) {
+            document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            // 更新工坊标题
+            document.querySelector('.workshop-header .hint').textContent = '当前：' + name;
+            // 更新账单
+            document.getElementById('bill-name').textContent = '『' + name + '』定制版';
+            // 重置画布
+            document.getElementById('canvas-empty').style.display = '';
+            document.getElementById('canvas-result').style.display = 'none';
+        }
+
+        /* ======= 选项选中 ======= */
+        function pickOpt(el) {
+            const siblings = el.parentElement.querySelectorAll('.cg-opt');
+            siblings.forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+
+            // 简易费用联动
+            const text = el.innerText;
+            if (text.includes('+¥50')) {
+                document.getElementById('bill-mat').textContent = '¥95.00';
+                document.getElementById('bill-total').innerHTML = '<small style="font-size:0.45em">¥</small>195';
+            } else if (text.includes('+¥80')) {
+                document.getElementById('bill-mat').textContent = '¥125.00';
+                document.getElementById('bill-total').innerHTML = '<small style="font-size:0.45em">¥</small>225';
+            } else if (text.includes('+¥0')) {
+                document.getElementById('bill-mat').textContent = '¥45.00';
+                document.getElementById('bill-total').innerHTML = '<small style="font-size:0.45em">¥</small>145';
+            }
+        }
+
+        /* ======= AI 生成 ======= */
+        function forgeDesign() {
+            const overlay = document.getElementById('canvas-overlay');
+            const empty = document.getElementById('canvas-empty');
+            const result = document.getElementById('canvas-result');
+
+            empty.style.display = 'none';
+            result.style.display = 'none';
+            overlay.style.display = 'flex';
+
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                result.style.display = 'block';
+            }, 2000);
+        }
+
+        /* ======= 物流切换 ======= */
+        function switchShip(idx) {
+            document.querySelectorAll('.dt-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.dt-btn')[idx].classList.add('active');
+            document.getElementById('ship-express').style.display = idx === 0 ? 'flex' : 'none';
+            document.getElementById('ship-pickup').style.display = idx === 1 ? 'flex' : 'none';
+        }
+    </script>
+
+</body>
+
+</html>
